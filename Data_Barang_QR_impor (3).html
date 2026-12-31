@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pengajuan Penjualan</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6f5;--card:#fff;--tx:#1d2724;--mut:#66736e;--line:#dde4e1;--pri:#2f6b57;--prit:#fff;--head:#2f6b57;--in:#1f8a4c;--out:#c2410c;--del:#b91c1c;--hov:#eef4f1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--card:#1b2220;--tx:#e8eeeb;--mut:#93a39c;--line:#2d3935;--pri:#4fa588;--prit:#0c1411;--head:#24493c;--in:#4ade80;--out:#fb923c;--del:#f87171;--hov:#222c29}}
+:root[data-theme="dark"]{--bg:#121715;--card:#1b2220;--tx:#e8eeeb;--mut:#93a39c;--line:#2d3935;--pri:#4fa588;--prit:#0c1411;--head:#24493c;--in:#4ade80;--out:#fb923c;--del:#f87171;--hov:#222c29}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:16px;margin:20px 0 8px}
+.sub,.hint{color:var(--mut);font-size:12px}.sub{margin:0 0 14px;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+input,button,select{font:inherit;color:var(--tx)}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+input[readonly]{background:var(--hov);color:var(--mut)}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 13px;cursor:pointer}
+button:hover{background:var(--hov)}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--pri);color:var(--prit);border-color:var(--pri);font-weight:600}.pri:hover{background:var(--pri);opacity:.9}
+.linkbtn{background:none;border:none;color:var(--mut);text-decoration:underline;padding:6px;font-size:13px}
+.linkbtn:hover{background:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.pubw{max-width:480px;margin:24px auto 0}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button.on,.chips button.on{background:var(--head);color:#fff;border-color:var(--head)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}.stat b{display:block;font-size:18px}.stat span{color:var(--mut);font-size:12px}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:980px}
+th{background:var(--head);color:#fff;text-align:left;padding:10px;font-size:12px;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right}tr:hover td{background:var(--hov)}
+.low{color:var(--out);font-weight:700}.act{white-space:nowrap}.act button{padding:5px 9px;font-size:13px;margin-left:3px}
+.in{color:var(--in)}.out{color:var(--out)}.del{color:var(--del)}
+.stk{display:inline-flex;align-items:center;gap:4px}.stk input{width:54px;padding:5px 6px;text-align:center}
+.stk button{width:32px;height:32px;padding:0;font-size:20px;line-height:1;font-weight:700}
+.qi{width:70px;padding:5px 6px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.ov.show{display:flex}
+.modal{background:var(--card);border-radius:12px;padding:18px;width:100%;max-width:460px;max-height:90vh;overflow:auto}.modal h2{margin:0 0 12px}
+.f{margin-bottom:10px}.f label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.err{color:var(--del);font-size:13px;margin-top:8px;min-height:18px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:40;max-width:90%}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{padding:5px 12px;font-size:13px;border-radius:99px}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--out);color:var(--out)}
+.qrimg{display:block;margin:0 auto;max-width:100%;image-rendering:pixelated;background:#fff;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.grid div{background:#fff;color:#000;border-radius:10px;padding:8px;text-align:center;font-size:12px}.grid img{width:100%;image-rendering:pixelated}
+#scV{width:100%;max-height:50vh;background:#000;border-radius:10px;object-fit:cover}
+.srch{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:10px}.srch label{display:block;margin-bottom:3px;font-size:13px;color:var(--mut)}@media(max-width:640px){.srch{grid-template-columns:1fr 1fr}.srch .w,.srch>button{grid-column:1/-1}}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;max-height:132px;overflow-y:auto}.chips2 button{border-radius:99px;padding:8px 16px}.chips2 button.on{background:var(--pri);color:var(--prit);border-color:var(--pri);font-weight:600}
+.scanbar{background:var(--card);border:1px dashed var(--pri);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}.scanbar label{float:right;color:var(--mut);white-space:nowrap}#kScan{font-weight:700;margin-top:3px;min-height:20px;font-size:14px}
+.scm{font-size:14px;margin:8px 0;min-height:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Tampilan publik: daftar barang dan pengajuan penjualan (tanpa harga/modal) ===== -->
+  <div id="pubApp">
+    <div class="bar" style="justify-content:space-between;margin-bottom:4px"><h1 style="margin:0">Pengajuan Penjualan</h1><button class="linkbtn" id="lgOpen" style="margin:0">Masuk admin</button></div>
+    <p class="sub">Cari barang, isi jumlah, lalu tekan Ajukan. Stok berkurang setelah disetujui admin.</p>
+    <div class="scanbar"><label><input type="checkbox" id="uBeep" checked style="width:auto"> bunyi</label><b>🟢 Scanner siap</b> — scan QR barang untuk pengajuan<div id="uScan"></div></div>
+    <div class="srch"><div class="w"><label>Cari cepat (semua kolom)</label><input id="uC" placeholder="mis. avanza 1,3 oversize" autocomplete="off"></div><div><label>Kode</label><input id="uK" placeholder="Cari kode…" autocomplete="off"></div><div><label>Mobil</label><input id="uM" placeholder="Cari mobil…" autocomplete="off"></div><div><label>Merek</label><input id="uR" placeholder="Cari merek…" autocomplete="off"></div><button id="uX">Kosongkan Pencarian</button></div>
+    <div class="chips2" id="uChips"></div>
+    <div class="hint" id="uInf" style="margin:-2px 0 8px"></div>
+    <div class="tw"><table style="min-width:640px"><thead><tr><th>AJUKAN / JUMLAH</th><th>KODE</th><th>BARANG</th><th>MOBIL</th><th>MEREK</th><th class="n">STOK</th></tr></thead><tbody id="uTb"></tbody></table></div>
+  </div>
+
+  <!-- ===== Tampilan admin (akses penuh, setelah login) ===== -->
+  <div id="admApp" style="display:none">
+    <div class="bar" style="justify-content:space-between">
+      <h1 style="margin:0">Data Barang & QR</h1>
+      <button id="lgOut">Keluar</button>
+    </div>
+    <p class="sub" id="st">Menghubungkan ke database…</p>
+    <div class="stats">
+      <div class="stat"><b id="sJ">0</b><span>Jenis barang</span></div>
+      <div class="stat"><b id="sS">0</b><span>Total stok akhir</span></div>
+      <div class="stat"><b id="sN">Rp0</b><span>Nilai stok (harga jual)</span></div>
+    </div>
+    <div class="tabs">
+      <button id="tB" class="on">Daftar Barang</button><button id="tP">Pengajuan <span id="pCnt"></span></button><button id="tK">Kasir</button><button id="tS">Tambah Stok</button><button id="tR">Riwayat</button><button id="tL">Label QR</button>
+    </div>
+
+    <div id="pB">
+      <div class="bar"><button class="pri" id="add">+ Tambah Barang</button><button id="scanBtn">📷 Scan QR</button><button id="rsOpen">↺ Reset Stok ke 0</button><button id="imOpen">⬆ Impor CSV</button><button id="csvStok">⬇ Unduh CSV Stok</button>
+        <label style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="lowOn" style="width:auto"> Stok ≤ <input type="number" id="lim" min="0" value="2" style="width:64px;padding:5px 6px"></label>
+      </div>
+      <div class="srch"><div class="w"><label>Cari cepat (semua kolom)</label><input id="qC" placeholder="mis. avanza 1,3 oversize" autocomplete="off"></div><div><label>Kode</label><input id="qK" placeholder="Cari kode…" autocomplete="off"></div><div><label>Mobil</label><input id="qM" placeholder="Cari mobil…" autocomplete="off"></div><div><label>Merek</label><input id="qR" placeholder="Cari merek…" autocomplete="off"></div><button id="qX">Kosongkan Pencarian</button></div>
+      <div class="chips2" id="bChips"></div>
+      <div class="hint" id="inf" style="margin:-2px 0 8px"></div>
+      <div class="tw"><table>
+        <thead><tr><th>STOK (+ / −)</th><th>KODE</th><th>BARANG</th><th>MOBIL</th><th>MEREK</th><th class="n">HARGA</th><th class="n">STOK AWAL</th><th class="n">MASUK</th><th class="n">KELUAR</th><th class="n">STOK AKHIR</th><th class="n">HARGA AWAL</th><th class="n">DISKON</th><th></th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table></div>
+      <div class="hint" style="margin-top:10px">Isi jumlah lalu tekan + untuk barang masuk atau − untuk barang keluar.</div>
+    </div>
+    <div id="pP" style="display:none">
+      <div class="hint" style="margin-bottom:10px">Pengajuan dari formulir. Stok baru berkurang setelah Anda menekan Setujui.</div>
+      <div class="tw"><table style="min-width:820px"><thead><tr><th>WAKTU</th><th>KODE</th><th>NAMA BARANG</th><th class="n">JUMLAH</th><th class="n">STOK SAAT INI</th><th>STATUS</th><th></th></tr></thead><tbody id="pgTb"></tbody></table></div>
+    </div>
+    <div id="pK" style="display:none"></div>
+    <div id="pS" style="display:none"></div>
+    <div id="pR" style="display:none">
+      <div class="bar" id="logBar"></div>
+      <div class="tw"><table style="min-width:620px"><thead><tr><th>WAKTU</th><th>KODE</th><th>BARANG</th><th>JENIS</th><th class="n">JUMLAH</th><th></th></tr></thead><tbody id="tl"></tbody></table></div>
+    </div>
+    <div id="pL" style="display:none">
+      <div class="hint" style="margin-bottom:10px">QR setiap barang berisi kode barangnya. Tekan QR untuk memperbesar atau mengunduh label.</div>
+      <div class="grid" id="lbl"></div>
+    </div>
+  </div>
+</div>
+
+<datalist id="lB"></datalist><datalist id="lM"></datalist><datalist id="lR"></datalist>
+
+<div class="ov" id="ovLogin"><div class="modal" style="max-width:380px">
+  <h2>Masuk Admin</h2>
+  <div class="f"><label>Ketik nomor admin (6 angka), langsung masuk otomatis</label><input id="lgP" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" style="font-size:22px;letter-spacing:8px;text-align:center"></div>
+  <div class="err" id="lgErr"></div>
+  <div class="btns"><button id="lgCancel">Batal</button><button class="pri" id="lgGo">Masuk</button></div>
+</div></div>
+
+<div class="ov" id="ovItem"><div class="modal">
+  <h2 id="mTitle">Tambah Barang</h2>
+  <div class="row">
+    <div class="f"><label>Kode (kosongkan = otomatis)</label><input id="fKode" autocomplete="off"></div>
+    <div class="f"><label>Barang</label><input id="fBarang" list="lB" autocomplete="off" placeholder="mis. ALTENATOR"></div>
+  </div>
+  <div class="f"><label>Mobil</label><input id="fMobil" list="lM" autocomplete="off" placeholder="mis. TRITON 2.5"></div>
+  <div class="row">
+    <div class="f"><label>Merek</label><input id="fMerek" list="lR" autocomplete="off"></div>
+    <div class="f"><label>Stok awal</label><input id="fAwal" type="number" min="0" value="0"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>Harga awal (Rp, dalam ribuan)</label><input id="fHA" inputmode="numeric" autocomplete="off" placeholder="mis. 150 = Rp150.000"><div class="hint" id="fHAp"></div></div>
+    <div class="f"><label>Diskon (%)</label><input id="fDis" type="number" min="0" max="100" value="0"></div>
+  </div>
+  <div class="hint">Harga jual dihitung otomatis: harga awal dikurangi diskon.</div>
+  <div class="err" id="fErr"></div>
+  <div class="btns"><button id="qLast" style="display:none">QR barang terakhir</button><button id="cItem">Selesai</button><button class="pri" id="sItem">Simpan</button></div>
+</div></div>
+
+<div class="ov" id="ovT"><div class="modal" style="max-width:620px">
+  <h2 id="tTitle"></h2>
+  <div class="hint">Periksa daftar. Setelah dikonfirmasi, stok berubah dan tercatat di riwayat.</div>
+  <div class="tw" style="margin-top:10px"><table style="min-width:0"><thead><tr><th>BARANG</th><th class="n">JML</th><th class="n">KET</th></tr></thead><tbody id="tSum"></tbody></table></div>
+  <div id="tTot" style="text-align:right;margin-top:10px;font-weight:700"></div>
+  <div class="err" id="tErr"></div>
+  <div class="btns"><button id="tBack">Kembali</button><button class="pri" id="tOk"></button></div>
+</div></div>
+
+<div class="ov" id="ovQR"><div class="modal" style="max-width:380px;text-align:center">
+  <img id="qImg" class="qrimg" alt="QR barang">
+  <div class="hint" id="qMsg" style="margin-top:8px"></div>
+  <div class="btns" style="justify-content:center"><button id="qDl" class="pri">Unduh PNG</button><button id="qClose">Tutup</button></div>
+</div></div>
+
+<div class="ov" id="ovS"><div class="modal" style="max-width:520px">
+  <h2 id="scTitle">Scan QR</h2>
+  <div class="chips" id="scM" style="margin-bottom:10px"><button data-m="cari">Cari barang</button><button data-m="keluar">Kasir (keluar)</button><button data-m="masuk">Barang masuk</button></div>
+  <video id="scV" playsinline muted></video>
+  <div class="hint" id="scInfo" style="margin-top:6px"></div>
+  <div class="err" id="scErr"></div>
+  <div class="scm" id="scMsg"></div>
+  <div class="row" style="align-items:end">
+    <div class="f"><label>Atau ketik / tembak kode (scanner USB)</label><input id="scT" autocomplete="off" placeholder="Kode barang lalu Enter"></div>
+    <div class="f"><label>Atau pilih foto QR dari galeri</label><input id="scF" type="file" accept="image/*"></div>
+  </div>
+  <div class="f"><label>Kamera tidak mau menyala? Ambil foto QR dengan kamera HP</label><input id="scC" type="file" accept="image/*" capture="environment"></div>
+  <div class="btns"><button id="scList">Lihat daftar</button><button class="pri" id="scClose">Tutup</button></div>
+</div></div>
+
+<!-- Konfirmasi pengajuan setelah scan (tampilan pengunjung) -->
+<div class="ov" id="ovCsv"><div class="modal" style="max-width:560px">
+  <h2>Data Stok (CSV)</h2>
+  <div class="hint">Tekan <b>Unduh file</b>. Jika file tidak tersimpan (misalnya di tampilan Claude), tekan <b>Salin</b>, lalu tempel ke Notepad atau Excel dan simpan sebagai .csv.</div>
+  <textarea id="csvTxt" readonly style="width:100%;height:220px;margin-top:10px;font-family:monospace;font-size:12px"></textarea>
+  <div class="err" id="csvMsg"></div>
+  <div class="btns"><button id="csvClose">Tutup</button><button id="csvCopy">Salin</button><button class="pri" id="csvDl">Unduh file</button></div>
+</div></div>
+<div class="ov" id="ovAj"><div class="modal" style="max-width:420px">
+  <h2>Konfirmasi Pengajuan</h2>
+  <div id="ajInfo" style="margin-bottom:12px"></div>
+  <div class="f"><label>Jumlah yang diajukan</label><input id="ajQty" type="number" min="1" value="1" inputmode="numeric"></div>
+  <label style="display:flex;gap:8px;align-items:center;margin:4px 0 6px"><input type="checkbox" id="ajCek" style="width:auto"> Saya sudah memeriksa kode, nama barang, dan jumlah</label>
+  <div class="err" id="ajErr"></div>
+  <div class="btns"><button id="ajNo">Batal</button><button class="pri" id="ajYes" disabled>Ya, Ajukan</button></div>
+</div></div>
+<div class="ov" id="ovR"><div class="modal">
+  <h2>Reset Stok ke 0</h2>
+  <div class="hint">Mengembalikan Stok Awal, Masuk, dan Keluar menjadi 0, jadi stok akhir 0. Data barang dan harga tidak berubah.</div>
+  <div class="f" style="margin-top:12px"><label style="display:flex;gap:8px;align-items:center;margin-bottom:8px;color:var(--tx);font-size:15px"><input type="radio" name="rs" value="shown" checked style="width:auto"><span id="rsShown"></span></label>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:15px"><input type="radio" name="rs" value="all" style="width:auto"><span id="rsAll"></span></label></div>
+  <div id="rsInfo" style="font-size:14px;margin:6px 0"></div>
+  <div class="err" id="rsErr"></div>
+  <div class="btns"><button id="rsDl">Unduh cadangan (CSV)</button><button id="rsNo">Batal</button><button class="del" id="rsGo">Reset Stok</button></div>
+</div></div>
+<div class="ov" id="ovI"><div class="modal" style="max-width:620px">
+  <h2>Impor Data dari CSV</h2>
+  <div class="hint">Pakai file cadangan stok (format sama dengan tombol Unduh cadangan). Barang dengan kode yang sudah ada akan diperbarui sesuai file; barang baru ditambahkan. Tidak ada barang yang dihapus.</div>
+  <div class="f" style="margin-top:12px"><input id="imF" type="file" accept=".csv,text/csv"></div>
+  <div id="imSum" style="font-size:14px;margin:8px 0"></div>
+  <div class="tw" id="imTw" style="display:none;max-height:40vh;overflow:auto"><table style="min-width:0"><thead><tr><th class="n">BARIS</th><th>KODE</th><th>KETERANGAN</th></tr></thead><tbody id="imTb"></tbody></table></div>
+  <div class="err" id="imErr"></div>
+  <div class="btns"><button id="imNo">Batal</button><button class="pri" id="imGo" disabled>Impor</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var S={items:[],log:[],pg:[]},DB=null,DLC=null,editId=null,confirmId=null,qty={},KEY="gudang.qr.v1",CUR="B",lastId=null,curM="keluar",LH="semua",logConfirm=null;
+/* Database cloud (Firebase Firestore). Isi sekali dari Firebase Console → Project settings → Your apps.
+   File yang sama dipakai di Netlify dan di Claude, jadi data tidak perlu dibuat ulang.
+   Jika kosong, aplikasi memakai penyimpanan bawaan Claude (atau localStorage). */
+const FB_CONFIG={apiKey:"AIzaSyDni4SJ5UZH-wmlF5PbwJ3_SXaXpwBceW0",authDomain:"alber-14828.firebaseapp.com",projectId:"alber-14828",storageBucket:"alber-14828.firebasestorage.app",messagingSenderId:"600176435028",appId:"1:600176435028:web:09fcd61db5033b20f2f2c1"};
+/* Kredensial admin disimpan sebagai hash SHA-256 (bukan teks biasa) */
+const ADM_SALT="gq-v1|",ADM_HU="668f1ba5497a969ed045f4b4a860b2ad429161b36b911d529a79bf1ee8e0a325",ADM_HP="8c1f8cc3138a31051c9967ac94dbc3cac02f12803badcb936770788da488ecd8",PB={},PSUB={started:false};
+async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ADM_SALT+s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const rp=n=>"Rp"+fmt(n);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.display="none"},2600)}
+const harga=i=>i.ha*(1-i.dis/100), akhir=i=>i.awal+i.masuk-i.keluar, find=id=>S.items.filter(i=>i.id===id)[0];
+const fail=e=>toast("Gagal menyimpan"+(e&&e.code?" ("+e.code+")":"")+". Coba lagi.");
+const norm=s=>String(s==null?"":s).toLowerCase().replace(/,/g,".").replace(/[()]/g," ").replace(/\s+/g," ").trim();
+function hit(text,q){const n=norm(text),t=norm(q).split(" ");for(let j=0;j<t.length;j++){if(t[j]&&n.indexOf(t[j])<0)return false}return true}
+const txt=i=>i.kode+" "+i.barang+" "+i.mobil+" "+i.merek;
+const cmp=(a,b)=>String(a.barang).localeCompare(b.barang)||String(a.mobil).localeCompare(b.mobil);
+const alnum=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,"");
+function findScan(code){const e=byKode(code);if(e)return {i:e};const a=alnum(code);if(!a)return {};const m=S.items.filter(i=>alnum(i.kode)===a);return m.length==1?{i:m[0]}:m.length>1?{amb:m.length}:{}}
+const QB=["qC","qK","qM","qR"],TF=p=>[p+"f0",p+"f1",p+"f2",p+"f3"],sv=a=>a.map(x=>$(x).value.trim()),SEL={B:"",k:"",s:"",U:""};let isAdmin=false;
+const sf=(i,q,sel)=>(!q[0]||hit(txt(i),q[0]))&&(!q[1]||hit(i.kode,q[1]))&&(!q[2]||hit(i.mobil,q[2]))&&(!q[3]||hit(i.merek,q[3]))&&(!sel||String(i.barang||"").trim().toLowerCase()===sel);
+const byKode=c=>S.items.filter(i=>String(i.kode).trim().toLowerCase()===String(c).trim().toLowerCase())[0];
+
+/* ===== Penyimpanan ===== */
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let Q={},pend=0,lastSnap=null;
+async function setRetry(path,v){for(let a=0;a<6;a++){try{await DB.doc(path).set(v);return true}catch(e){if(e&&e.code==="resource_exhausted"&&a<5){await new Promise(r=>setTimeout(r,250*Math.pow(2,a)));continue}throw e}}}
+function applySnap(s){S.items=s.docs.map(x=>x.data());render()}
+function putItem(i){
+  if(!DB){saveLocal();render();return Promise.resolve(true)}
+  const id=i.id,snap=JSON.parse(JSON.stringify(i));pend++;render();
+  Q[id]=(Q[id]||Promise.resolve()).then(()=>setRetry("items/"+id,snap)).then(()=>true,e=>{fail(e);return false}).then(ok=>{pend--;if(pend===0&&lastSnap){const s=lastSnap;lastSnap=null;applySnap(s)}return ok});
+  return Q[id];
+}
+function delItem(id){if(DB){DB.doc("items/"+id).delete().catch(fail)}else{S.items=S.items.filter(x=>x.id!==id);saveLocal();render()}}
+function addLog(e){e.id=uid();if(DB){S.log.push(e);setRetry("log/"+e.id,e).catch(fail)}else{S.log.unshift(e);saveLocal()}}
+function startLocal(){DB=null;try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}S.pg=S.pg||[];$("st").textContent="Database tidak tersedia. Data disimpan di browser perangkat ini.";render()}
+
+/* ===== QR ===== */
+function qrURL(text,px,cap){
+  try{
+    if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs["UTF-8"])qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];
+    const q=qrcode(0,"M");q.addData(String(text),"Byte");q.make();
+    const n=q.getModuleCount(),m=4,sc=Math.max(2,Math.floor(px/(n+2*m))),sz=(n+2*m)*sc,ch=cap?Math.round(sz*.2):0,cv=document.createElement("canvas");
+    cv.width=sz;cv.height=sz+ch;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.fillStyle="#000";
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+m)*sc,(r+m)*sc,sc,sc);
+    if(cap){x.textAlign="center";x.font="bold "+Math.round(ch*.36)+"px sans-serif";x.fillText(cap[0].slice(0,26),sz/2,sz-m*sc/2+ch*.34);x.font=Math.round(ch*.28)+"px sans-serif";x.fillText(cap[1].slice(0,34),sz/2,sz-m*sc/2+ch*.72)}
+    return cv.toDataURL("image/png");
+  }catch(e){return ""}
+}
+function openQR(id){
+  const i=find(id);if(!i)return;const u=qrURL(i.kode,320,[i.kode,(i.barang+" "+i.mobil).trim()]);
+  if(!u){toast("Library QR belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}
+  $("qImg").src=u;$("qImg").dataset.k=i.kode;$("qDl").style.display=DLC?"":"none";
+  $("qMsg").textContent=DLC?"Isi QR: "+i.kode:"Isi QR: "+i.kode+" · tekan lama gambar untuk menyimpan";$("ovQR").classList.add("show");
+}
+$("qDl").onclick=async()=>{
+  try{const u=$("qImg").src,b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);
+    await DLC.save({filename:"QR-"+($("qImg").dataset.k||"barang").replace(/[^\w.-]+/g,"_")+".png",data:a})}catch(e){if(!e||e.code!=="declined")toast("Unduhan gagal. Tekan lama gambar untuk menyimpan.")}
+};
+$("qClose").onclick=()=>$("ovQR").classList.remove("show");
+
+/* ===== Daftar barang ===== */
+const stkCell=i=>`<td><span class="stk"><button class="out" data-a="out" data-id="${i.id}" title="Barang keluar">−</button><input type="number" min="1" data-q="${i.id}" value="${qty[i.id]||1}"><button class="in" data-a="in" data-id="${i.id}" title="Barang masuk">+</button></span></td>`;
+function fillLists(){[["lB","barang"],["lM","mobil"],["lR","merek"]].forEach(p=>{const m={},o=[];S.items.forEach(i=>{const v=String(i[p[1]]||"").trim();if(v&&!m[v.toLowerCase()]){m[v.toLowerCase()]=1;o.push(v)}});$(p[0]).innerHTML=o.sort().map(v=>`<option value="${esc(v)}">`).join("")})}
+function chips(id,key){const el=$(id);if(!el)return;const m={};S.items.forEach(i=>{const n=String(i.barang||"").trim();if(!n)return;const k=n.toLowerCase();if(!m[k])m[k]={n,k}});
+  if(SEL[key]&&!m[SEL[key]])SEL[key]="";const L=Object.keys(m).map(k=>m[k]).sort((a,b)=>a.n.localeCompare(b.n,"id",{sensitivity:"base"}));
+  el.innerHTML=L.map(x=>`<button data-n="${esc(x.k)}" class="${SEL[key]==x.k?"on":""}">${esc(x.n)}</button>`).join("")||'<span class="hint">Belum ada barang.</span>'}
+function rB(){
+  chips("bChips","B");const q=sv(QB),low=$("lowOn").checked,lim=Math.max(0,Math.floor(+$("lim").value||0));let h="",n=0;
+  S.items.slice().sort((a,b)=>(b.c||0)-(a.c||0)).forEach(i=>{
+    if(!sf(i,q,SEL.B))return;if(low&&akhir(i)>lim)return;if(++n>300)return;
+    const last=confirmId===i.id?`<span class="del">Hapus barang ini?</span> <button class="del" data-a="yes" data-id="${i.id}">Ya, hapus</button><button data-a="no" data-id="${i.id}">Batal</button>`:`<button data-a="qr" data-id="${i.id}">QR</button><button data-a="edit" data-id="${i.id}">Edit</button><button class="del" data-a="del" data-id="${i.id}">Hapus</button>`;
+    h+=`<tr>${stkCell(i)}<td>${esc(i.kode)}</td><td>${esc(i.barang)}</td><td>${esc(i.mobil)}</td><td>${esc(i.merek)}</td><td class="n">${rp(harga(i))}</td><td class="n">${i.awal}</td><td class="n in">${i.masuk}</td><td class="n out">${i.keluar}</td><td class="n ${akhir(i)<=0?"low":""}"><b>${akhir(i)}</b></td><td class="n">${rp(i.ha)}</td><td class="n">${i.dis?i.dis+"%":""}</td><td class="act">${last}</td></tr>`;
+  });
+  $("tb").innerHTML=n?h:`<tr><td colspan="13" class="empty">${S.items.length?"Barang tidak ditemukan.":"Belum ada barang. Klik “+ Tambah Barang”."}</td></tr>`;
+  $("inf").textContent=S.items.length?n+" barang"+(n>300?" (300 teratas ditampilkan)":""):"";
+}
+function move(id,type){
+  let i=find(id);const q=Math.floor(+(qty[id]||1));if(!i)return;
+  if(!(q>=1)){toast("Jumlah minimal 1.");return}
+  if(q>100000){toast("Jumlah maksimal 100.000.");return}
+  if(type=="keluar"&&q>akhir(i)){toast("Stok tidak cukup. Stok sekarang: "+akhir(i));return}
+  const n2=Object.assign({},i);if(type=="masuk")n2.masuk+=q;else n2.keluar+=q;S.items[S.items.indexOf(i)]=n2;i=n2;
+  addLog({t:Date.now(),kode:i.kode,nama:i.barang+" "+i.mobil,jenis:type,qty:q,hrg:0,trx:""});qty[id]=1;putItem(i);
+  toast((type=="masuk"?"+":"−")+q+" · "+i.kode+" · stok "+akhir(i));
+}
+$("tb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.getAttribute("data-id"),a=b.getAttribute("data-a");
+  if(a=="in")move(id,"masuk");else if(a=="out")move(id,"keluar");else if(a=="edit")openItem(id);else if(a=="qr")openQR(id);
+  else if(a=="del"){confirmId=id;render()}else if(a=="no"){confirmId=null;render()}else if(a=="yes"){confirmId=null;delItem(id);toast("Barang dihapus.")}});
+$("tb").addEventListener("input",e=>{const id=e.target.getAttribute("data-q");if(id)qty[id]=e.target.value});
+QB.concat("lim").forEach(id=>$(id).oninput=render);$("qX").onclick=()=>{QB.forEach(x=>$(x).value="");SEL.B="";render()};$("bChips").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const k=b.getAttribute("data-n");SEL.B=SEL.B==k?"":k;render()});$("lowOn").onchange=render;
+
+/* ===== Tambah / edit barang ===== */
+function numFmt(){const s=this.selectionStart,o=this.value,n=o.slice(0,s).replace(/\D/g,"").length,d=o.replace(/\D/g,"");this.value=d?fmt(+d):"";let p=0,c=0;while(p<this.value.length&&c<n){if(/\d/.test(this.value[p]))c++;p++}try{this.setSelectionRange(p,p)}catch(e){}}
+function hapv(){const d=String($("fHA").value).replace(/\D/g,"");$("fHAp").textContent=d?"= "+rp(+d*1000):""}
+$("fHA").oninput=function(){numFmt.call(this);hapv()};
+function nextKode(){let m=0;S.items.forEach(i=>{const x=/^BRG-(\d+)$/i.exec(String(i.kode));if(x)m=Math.max(m,+x[1])});return "BRG-"+String(m+1).padStart(4,"0")}
+function openItem(id){
+  editId=id||null;const i=id?find(id):{kode:"",barang:"",mobil:"",merek:"",awal:0,ha:0,dis:0};
+  $("mTitle").textContent=id?"Edit Barang":"Tambah Barang";$("fErr").textContent="";$("qLast").style.display="none";
+  $("fKode").value=i.kode;$("fBarang").value=i.barang;$("fMobil").value=i.mobil;$("fMerek").value=i.merek;$("fAwal").value=i.awal;
+  $("fHA").value=i.ha?fmt(i.ha/1000):"";hapv();$("fDis").value=i.dis;$("cItem").textContent=id?"Batal":"Selesai";fillLists();$("ovItem").classList.add("show");$("fKode").focus();
+}
+function saveItem(){
+  let kode=$("fKode").value.trim();if(!kode)kode=editId?"":nextKode();
+  if(!kode){$("fErr").textContent="Kode barang wajib diisi.";return}
+  if(S.items.some(x=>x.id!==editId&&String(x.kode).trim().toLowerCase()===kode.toLowerCase())){$("fErr").textContent="Kode ini sudah ada. Gunakan kode lain atau edit barang yang ada.";return}
+  const v={kode,barang:$("fBarang").value.trim(),mobil:$("fMobil").value.trim(),merek:$("fMerek").value.trim(),awal:Math.floor(Math.max(0,+$("fAwal").value||0)),
+    ha:Math.max(0,(parseInt(String($("fHA").value).replace(/\D/g,""),10)||0)*1000),dis:Math.min(100,Math.max(0,+$("fDis").value||0))};
+  let it;
+  if(editId){const old=find(editId);it=Object.assign({},old,v);S.items[S.items.indexOf(old)]=it}
+  else{v.id=uid();v.c=Date.now();v.masuk=0;v.keluar=0;it=v;S.items.push(v)}
+  const p=putItem(it);
+  if(editId){p.then(ok=>{if(ok)$("ovItem").classList.remove("show");else $("fErr").textContent="Perubahan belum tersimpan. Tekan Simpan sekali lagi."});return}
+  lastId=it.id;$("qLast").style.display="";toast("Tersimpan: "+it.kode+". Lanjut isi barang berikutnya.");
+  $("fKode").value="";$("fMobil").value="";$("fAwal").value=0;$("fHA").value="";hapv();$("fErr").textContent="";fillLists();$("fKode").focus();
+}
+$("sItem").onclick=saveItem;$("add").onclick=()=>openItem();$("cItem").onclick=()=>$("ovItem").classList.remove("show");$("qLast").onclick=()=>lastId&&openQR(lastId);
+$("ovItem").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName=="INPUT"){e.preventDefault();saveItem()}else if(e.key=="Escape")$("ovItem").classList.remove("show")});
+
+/* ===== Pengajuan penjualan ===== */
+/* Tampilan publik: daftar barang tanpa harga/modal, tombol Ajukan */
+const UQ={},UQ_IDS=["uC","uK","uM","uR"];
+function rPub(){
+  chips("uChips","U");
+  const q=sv(UQ_IDS),L=S.items.filter(i=>sf(i,q,SEL.U)).sort(cmp);
+  $("uTb").innerHTML=L.slice(0,300).map(i=>`<tr><td class="act"><button class="pri" data-ua="${i.id}" ${akhir(i)<=0?"disabled":""}>${akhir(i)<=0?"Habis":"Ajukan"}</button> <input type="number" min="1" class="qi" data-uq="${i.id}" value="${UQ[i.id]||1}" inputmode="numeric"></td><td>${esc(i.kode)}</td><td>${esc(i.barang)}</td><td>${esc(i.mobil)}</td><td>${esc(i.merek)}</td><td class="n ${akhir(i)<=0?"out":""}"><b>${akhir(i)}</b></td></tr>`).join("")
+    ||`<tr><td colspan="6" class="empty">${S.items.length?"Barang tidak ditemukan.":"Belum ada barang."}</td></tr>`;
+  $("uInf").textContent=S.items.length?L.length+" barang"+(L.length>300?" (300 teratas ditampilkan)":""):"";
+}
+function ajukan(id){
+  const i=find(id);if(!i)return;
+  let j=Math.floor(+(UQ[id]??1));
+  if(!(j>=1)){toast("Jumlah minimal 1. Pengajuan tidak dikirim.");return}
+  if(j>100000){toast("Jumlah maksimal 100.000.");return}
+  if(akhir(i)<=0){toast("Stok habis. Barang ini tidak bisa diajukan.");return}
+  if(j>akhir(i)){toast("Jumlah melebihi stok sisa ("+akhir(i)+").");return}
+  const rec={id:uid(),nama:i.barang,kode:i.kode,jumlah:j,waktu:Date.now(),status:"menunggu"};
+  if(DB){setRetry("pengajuan/"+rec.id,rec).catch(fail)}else{S.pg.unshift(rec);saveLocal()}
+  UQ[id]=1;rPub();
+  toast("Pengajuan "+i.kode+" ×"+j+" terkirim. Menunggu persetujuan admin.");
+}
+function setPg(p,patch){
+  const n=Object.assign({},p,patch),k=S.pg.findIndex(x=>x.id===p.id);if(k>=0)S.pg[k]=n;
+  if(DB){setRetry("pengajuan/"+p.id,n).catch(fail)}else saveLocal();
+  render();return n
+}
+async function prosesPg(id,ok){
+  const p=(S.pg||[]).find(x=>x.id===id);
+  if(!p||p.status!=="menunggu"||PB[id])return;
+  PB[id]=1;
+  if(!ok){setPg(p,{status:"ditolak",diproses:Date.now()});toast("Pengajuan ditolak.");return}
+  const i=byKode(p.kode);
+  if(!i){delete PB[id];toast("Kode barang tidak ditemukan. Pengajuan belum diproses.");return}
+  if(akhir(i)<p.jumlah){delete PB[id];toast("Stok tidak cukup. Stok sekarang: "+akhir(i));return}
+  const n2=Object.assign({},i,{keluar:i.keluar+p.jumlah});
+  S.items[S.items.indexOf(i)]=n2;
+  addLog({t:Date.now(),kode:i.kode,nama:(i.barang+" "+i.mobil).trim(),jenis:"keluar",qty:p.jumlah,hrg:0,trx:p.id});
+  putItem(n2);
+  setPg(p,{status:"disetujui",diproses:Date.now()});
+  toast("Disetujui: "+i.kode+" ×"+p.jumlah+". Stok berkurang.");
+}
+function rPg(){
+  const L=(S.pg||[]).slice().sort((a,b)=>((a.status==="menunggu")?0:1)-((b.status==="menunggu")?0:1)||(b.waktu||0)-(a.waktu||0));
+  $("pgTb").innerHTML=L.map(p=>{
+    const i=byKode(p.kode);
+    const st=p.status==="menunggu"?'<span class="out"><b>Menunggu</b></span>':p.status==="disetujui"?'<span class="in"><b>Disetujui</b></span>':'<span class="del"><b>Ditolak</b></span>';
+    const aksi=p.status==="menunggu"?`<button class="pri" data-pa="ok" data-id="${esc(p.id)}">Setujui</button><button class="del" data-pa="no" data-id="${esc(p.id)}">Tolak</button>`:"";
+    return `<tr><td>${esc(new Date(p.waktu).toLocaleString("id-ID"))}</td><td>${esc(p.kode)}</td><td>${esc(p.nama)}</td><td class="n">${esc(p.jumlah)}</td><td class="n">${i?akhir(i):"—"}</td><td>${st}</td><td class="act">${aksi}</td></tr>`
+  }).join("")||'<tr><td colspan="7" class="empty">Belum ada pengajuan.</td></tr>';
+  const pn=L.filter(p=>p.status==="menunggu").length;$("pCnt").textContent=pn?"("+pn+")":"";
+}
+$("pgTb").addEventListener("click",e=>{const b=e.target.closest("button[data-pa]");if(!b)return;prosesPg(b.getAttribute("data-id"),b.getAttribute("data-pa")=="ok")});
+
+/* ===== Kasir (keluar) & Tambah Stok (masuk) ===== */
+const TX={keluar:{p:"k",cart:{},q:{},judul:"Daftar Penjualan",btn:"Konfirmasi Penjualan"},masuk:{p:"s",cart:{},q:{},judul:"Daftar Barang Masuk",btn:"Konfirmasi Barang Masuk"}};
+["keluar","masuk"].forEach(m=>{const p=TX[m].p;
+  $("p"+p.toUpperCase()).innerHTML=`<div class="scanbar"><label><input type="checkbox" id="${p}Beep" checked style="width:auto"> bunyi</label><b>🟢 Scanner siap</b>${m=="masuk"?" — scan barang untuk menambah stok":""}<div id="${p}Scan"></div></div>${m=="keluar"?"":`<div class="bar"><button id="${p}Tg">🔍 Tambah manual (tanpa scanner)</button></div><div id="${p}Man" style="display:none"><div class="srch"><div class="w"><label>Cari cepat (semua kolom)</label><input id="${p}f0" placeholder="mis. avanza 1,3 oversize" autocomplete="off"></div><div><label>Kode</label><input id="${p}f1" placeholder="Cari kode…" autocomplete="off"></div><div><label>Mobil</label><input id="${p}f2" placeholder="Cari mobil…" autocomplete="off"></div><div><label>Merek</label><input id="${p}f3" placeholder="Cari merek…" autocomplete="off"></div><button id="${p}R">Kosongkan Pencarian</button></div>
+  <div class="chips2" id="${p}Chips"></div>
+  <div class="bar" style="margin:8px 0"><button id="${p}Sc">📷 Scan QR</button><span class="hint" id="${p}I"></span></div>
+  <div class="tw"><table style="min-width:760px"><thead><tr><th>KODE</th><th>BARANG</th><th>MOBIL</th><th>MEREK</th><th class="n">HARGA</th><th class="n">STOK</th><th>JUMLAH</th><th></th></tr></thead><tbody id="${p}Res"></tbody></table></div></div>`}
+  <h2>${TX[m].judul} <span class="hint" id="${p}Cnt"></span></h2>
+  <div class="tw"><table style="min-width:680px"><thead><tr><th>KODE</th><th>BARANG</th><th>MOBIL</th><th class="n">STOK</th><th>JUMLAH</th><th class="n">${m=="keluar"?"SUBTOTAL":"STOK BARU"}</th><th></th></tr></thead><tbody id="${p}Cart"></tbody></table></div>
+  <div class="bar" style="justify-content:space-between;margin-top:10px"><b id="${p}Tot" style="font-size:18px"></b><span><button id="${p}Clr">Kosongkan</button> <button class="pri" id="${p}Done">Selesaikan</button></span></div>`});
+function txAdd(m,id,k){
+  const T=TX[m],i=find(id);if(!i)return "Barang tidak ditemukan.";k=Math.floor(+k);
+  if(!(k>=1))return "Jumlah minimal 1.";const cur=T.cart[id]||0;
+  if(m=="keluar"&&cur+k>akhir(i))return "Stok tidak cukup. Stok sekarang: "+akhir(i);
+  if(cur+k>100000)return "Jumlah maksimal 100.000.";T.cart[id]=cur+k;return "";
+}
+function rTx(m){
+  const T=TX[m],p=T.p,q=$(p+"f0")?sv(TF(p)):["","","",""],has=q.some(x=>x)||!!SEL[p],r=has?S.items.filter(i=>sf(i,q,SEL[p])).sort(cmp):[];chips(p+"Chips",p);
+  if($(p+"Res"))$(p+"Res").innerHTML=r.slice(0,50).map(i=>{const s=akhir(i),ok=m=="masuk"||s>0;
+    return `<tr><td>${esc(i.kode)}</td><td>${esc(i.barang)}</td><td>${esc(i.mobil)}</td><td>${esc(i.merek)}</td><td class="n">${rp(harga(i))}</td><td class="n ${s<=0?"low":""}"><b>${s}</b></td><td>${ok?`<input type="number" min="1" class="qi" data-q="${i.id}" value="${T.q[i.id]||1}">`:""}</td><td class="act">${ok?`<button class="pri" data-a="${i.id}">Tambah</button>`:'<span class="tag">Habis</span>'}</td></tr>`}).join("")
+    ||`<tr><td colspan="8" class="empty">${has?"Tidak ada barang yang cocok.":"Isi salah satu kolom cari atau scan QR untuk menampilkan barang."}</td></tr>`;
+  if($(p+"I"))$(p+"I").textContent=has?r.length+" barang ditemukan"+(r.length>50?" (50 teratas)":""):"";
+  let tot=0,n=0,c="";
+  Object.keys(T.cart).forEach(id=>{const i=find(id);if(!i){delete T.cart[id];return}const k=T.cart[id],bad=m=="keluar"&&k>akhir(i);n++;tot+=m=="keluar"?harga(i)*k:k;
+    c+=`<tr><td>${esc(i.kode)}</td><td>${esc(i.barang)}</td><td>${esc(i.mobil)}</td><td class="n">${akhir(i)}</td><td><input type="number" min="1" class="qi" data-c="${id}" value="${k}">${bad?' <span class="low">melebihi stok</span>':""}</td><td class="n ${m=="masuk"?"in":""}"><b>${m=="keluar"?rp(harga(i)*k):akhir(i)+k}</b></td><td><button class="del" data-x="${id}">Hapus</button></td></tr>`});
+  $(p+"Cart").innerHTML=c||'<tr><td colspan="7" class="empty">Belum ada barang. Cari atau scan barang lalu tekan Tambah.</td></tr>';
+  $(p+"Cnt").textContent=n?`(${n} jenis barang)`:"";$(p+"Tot").textContent=m=="keluar"?"Total: "+rp(tot):"Total masuk: "+fmt(tot);
+}
+function txCheck(m){const T=TX[m];let bad="";if(m=="keluar")Object.keys(T.cart).forEach(id=>{const i=find(id);if(!i||T.cart[id]>akhir(i))bad=(i?i.kode:"Barang")+" melebihi stok"+(i?" (stok "+akhir(i)+")":"")});return bad}
+["keluar","masuk"].forEach(m=>{const T=TX[m],p=T.p;
+  TF(p).forEach(x=>{if($(x))$(x).oninput=()=>rTx(m)});
+  if($(p+"R"))$(p+"R").onclick=()=>{TF(p).forEach(x=>$(x).value="");SEL[p]="";rTx(m)};if($(p+"Tg"))$(p+"Tg").onclick=()=>{const d=$(p+"Man"),o=d.style.display=="none";d.style.display=o?"":"none";$(p+"Tg").textContent=o?"✖ Tutup pencarian manual":"🔍 Tambah manual (tanpa scanner)"};if($(p+"Chips"))$(p+"Chips").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const k=b.getAttribute("data-n");SEL[p]=SEL[p]==k?"":k;rTx(m)});
+  if($(p+"Sc"))$(p+"Sc").onclick=()=>openScan(m);
+  if($(p+"Res"))$(p+"Res").addEventListener("input",e=>{const id=e.target.getAttribute("data-q");if(id)T.q[id]=e.target.value});
+  if($(p+"Res"))$(p+"Res").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const id=b.getAttribute("data-a"),i=find(id),k=T.q[id]||1,msg=txAdd(m,id,k);
+    if(msg){toast(msg);return}T.q[id]=1;rTx(m);toast("Ditambahkan: "+i.kode+" ×"+Math.floor(+k))});
+  $(p+"Cart").addEventListener("change",e=>{const id=e.target.getAttribute("data-c");if(!id)return;const k=Math.floor(+e.target.value);if(!(k>=1))delete T.cart[id];else T.cart[id]=Math.min(k,100000);rTx(m)});
+  $(p+"Cart").addEventListener("click",e=>{const b=e.target.closest("button[data-x]");if(!b)return;delete T.cart[b.getAttribute("data-x")];rTx(m)});
+  $(p+"Clr").onclick=()=>{T.cart={};rTx(m)};
+  $(p+"Done").onclick=()=>{const ids=Object.keys(T.cart);if(!ids.length){toast("Daftar masih kosong.");return}
+    curM=m;let h="",tot=0;ids.forEach(id=>{const i=find(id),k=T.cart[id];if(!i)return;tot+=m=="keluar"?harga(i)*k:k;
+      h+=`<tr><td>${esc(i.kode)}<br><span class="hint">${esc((i.barang+" "+i.mobil).trim())}</span></td><td class="n">${k}</td><td class="n">${m=="keluar"?rp(harga(i)*k):akhir(i)+" → <b>"+(akhir(i)+k)+"</b>"}</td></tr>`});
+    $("tTitle").textContent="Konfirmasi "+(m=="keluar"?"Penjualan":"Barang Masuk");$("tSum").innerHTML=h;$("tTot").textContent=m=="keluar"?"Total: "+rp(tot):"Total masuk: "+fmt(tot);
+    $("tErr").textContent=txCheck(m);$("tOk").textContent=T.btn;$("ovT").classList.add("show")};
+});
+$("tBack").onclick=()=>$("ovT").classList.remove("show");
+$("tOk").onclick=()=>{
+  const m=curM,T=TX[m],bad=txCheck(m);if(bad){$("tErr").textContent=bad+". Kembali dan ubah jumlahnya.";return}
+  const trx=uid(),t=Date.now();let tot=0,n=0;
+  Object.keys(T.cart).forEach(id=>{const i=find(id),k=T.cart[id];if(!i)return;n++;const n2=Object.assign({},i);
+    if(m=="keluar"){n2.keluar+=k;tot+=harga(i)*k}else{n2.masuk+=k;tot+=k}
+    S.items[S.items.indexOf(i)]=n2;addLog({t,kode:i.kode,nama:(i.barang+" "+i.mobil).trim(),jenis:m,qty:k,hrg:m=="keluar"?Math.round(harga(i)):0,trx});putItem(n2)});
+  T.cart={};$("ovT").classList.remove("show");rTx(m);toast(m=="keluar"?"Penjualan tersimpan. Total "+rp(tot):"Barang masuk tersimpan: "+n+" jenis barang");
+};
+
+/* ===== Reset stok ke 0 ===== */
+const fl=()=>{const q=sv(QB),low=$("lowOn").checked,lim=Math.max(0,Math.floor(+$("lim").value||0));return S.items.filter(i=>sf(i,q,SEL.B)&&(!low||akhir(i)<=lim))};
+let rsArm=false,rsBusy=false;
+const rsScope=()=>document.querySelector('input[name=rs]:checked').value;
+function rsCalc(){const L=rsScope()=="all"?S.items:fl(),Z=L.filter(i=>i.awal||i.masuk||i.keluar);return {L,Z,tot:Z.reduce((a,i)=>a+akhir(i),0)}}
+function rsDraw(){const c=rsCalc(),sh=fl().length;$("rsShown").textContent="Barang yang tampil sekarang ("+sh+")"+(sh==S.items.length?" — belum ada filter":"");$("rsAll").textContent="Semua barang ("+S.items.length+")";
+  const el=$("rsInfo");el.style.color="var(--tx)";
+  if(!c.Z.length)el.textContent=c.L.length?"Semua barang di pilihan ini sudah 0.":"Tidak ada barang di pilihan ini.";
+  else el.textContent=c.Z.length+" barang akan menjadi 0 (total "+fmt(c.tot)+" unit)."+(c.L.length-c.Z.length?" "+(c.L.length-c.Z.length)+" barang sudah 0.":"");
+  $("rsGo").disabled=!c.Z.length||rsBusy;const g=$("rsGo");g.className="del";g.style.cssText=rsArm?"background:var(--del);color:#fff;border-color:var(--del);font-weight:700":"";$("rsGo").textContent=rsArm?"Ya, reset "+c.Z.length+" barang":"Reset Stok";$("rsDl").style.display=DLC?"":"none";
+  if(rsArm){el.style.color="var(--del)";el.textContent+=" Tidak bisa dibatalkan."}}
+function openReset(){rsArm=false;rsBusy=false;$("rsErr").textContent="";document.querySelector('input[name=rs][value=shown]').checked=true;rsDraw();$("ovR").classList.add("show")}
+async function bulkSet(list,prog){let i=0,done=0,bad=0;const okIds={};
+  const one=async it=>{try{await setRetry("items/"+it.id,JSON.parse(JSON.stringify(it)));return true}catch(e){return false}};
+  await Promise.all([1,2,3].map(async()=>{while(i<list.length){const it=list[i++];if(await one(it)){done++;okIds[it.id]=1}else bad++;prog(done+bad,list.length)}}));
+  return {done,bad,okIds}}
+async function doReset(){
+  const c=rsCalc();if(!c.Z.length||rsBusy)return;rsBusy=true;$("rsErr").textContent="";["rsGo","rsNo","rsDl"].forEach(x=>$(x).disabled=true);
+  const old={},nw=[];c.Z.forEach(i=>{old[i.id]=i;nw.push(Object.assign({},i,{awal:0,masuk:0,keluar:0}))});
+  const nm={};nw.forEach(n=>nm[n.id]=n);S.items=S.items.map(i=>nm[i.id]||i);
+  let ok=nw.map(n=>n.id),bad=0;
+  if(DB){pend++;const r=await bulkSet(nw,(d,t)=>{$("rsInfo").style.color="var(--tx)";$("rsInfo").textContent="Mereset "+d+" dari "+t+" barang…"});bad=r.bad;ok=nw.filter(n=>r.okIds[n.id]).map(n=>n.id);
+    S.items=S.items.map(i=>(nm[i.id]&&!r.okIds[i.id])?old[i.id]:i);pend--;if(pend===0&&lastSnap){const sn=lastSnap;lastSnap=null;applySnap(sn)}}
+  else saveLocal();
+  const tot=ok.reduce((a,id)=>a+akhir(old[id]),0);
+  if(ok.length)addLog({t:Date.now(),kode:"—",nama:"Reset stok ("+ok.length+" barang, "+(rsScope()=="all"?"semua barang":"sesuai filter")+")",jenis:"reset",qty:tot,hrg:0,trx:uid()});
+  rsBusy=false;rsArm=false;render();
+  if(bad){$("rsErr").textContent=bad+" barang gagal direset ("+ok.length+" berhasil). Tekan Reset Stok lagi untuk mengulang yang gagal.";["rsNo","rsDl"].forEach(x=>$(x).disabled=false);rsDraw()}
+  else{$("ovR").classList.remove("show");["rsGo","rsNo","rsDl"].forEach(x=>$(x).disabled=false);toast("Stok "+ok.length+" barang dikembalikan ke 0.")}}
+/* Data stok semua barang dalam format CSV yang sama dengan cadangan (bisa diimpor lagi) */
+function buatCsvStok(){
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const head=["kode","barang","mobil","merek","harga_awal","diskon","stok_awal","masuk","keluar","stok_akhir"].join(",");
+  return [head].concat(S.items.map(i=>[q(i.kode),q(i.barang),q(i.mobil),q(i.merek),i.ha??0,i.dis??0,i.awal??0,i.masuk??0,i.keluar??0,akhir(i)].join(","))).join("\n");
+}
+const namaCsvStok=()=>"stok-barang-"+new Date().toISOString().slice(0,10)+".csv";
+function bukaCsvStok(){$("csvTxt").value=buatCsvStok();$("csvMsg").textContent="";$("ovCsv").classList.add("show");setTimeout(()=>$("csvTxt").select(),0)}
+async function unduhFileCsvStok(){
+  const nama=namaCsvStok(),data=new TextEncoder().encode("\ufeff"+buatCsvStok());
+  if(DLC){try{await DLC.save({filename:nama,data});$("csvMsg").style.color="";$("csvMsg").textContent="File tersimpan: "+nama;return}
+    catch(e){if(e&&e.code==="declined"){$("csvMsg").textContent="Unduhan dibatalkan.";return}}}
+  try{const url=URL.createObjectURL(new Blob([data],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a");a.href=url;a.download=nama;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    $("csvMsg").textContent="Unduhan dimulai. Jika tidak ada file, tekan Salin lalu tempel ke Notepad/Excel."}
+  catch(e){$("csvMsg").textContent="Unduhan tidak didukung di sini. Tekan Salin, lalu tempel ke Notepad/Excel."}
+}
+function salinCsvStok(){
+  const t=$("csvTxt");t.focus();t.select();t.setSelectionRange(0,t.value.length);
+  let ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(()=>toast("CSV disalin. Tempel ke Notepad/Excel."),()=>toast("Gagal menyalin. Pilih teks lalu salin manual."));return}
+  toast(ok?"CSV disalin. Tempel ke Notepad/Excel.":"Gagal menyalin. Pilih teks lalu salin manual.");
+}
+$("csvStok").onclick=bukaCsvStok;
+$("csvDl").onclick=unduhFileCsvStok;
+$("csvCopy").onclick=salinCsvStok;
+$("csvClose").onclick=()=>$("ovCsv").classList.remove("show");
+$("rsOpen").onclick=openReset;
+$("rsNo").onclick=()=>{if(!rsBusy)$("ovR").classList.remove("show")};
+$("rsGo").onclick=()=>{if(!rsArm){rsArm=true;rsDraw()}else doReset()};
+document.querySelectorAll('input[name=rs]').forEach(x=>x.onchange=()=>{rsArm=false;rsDraw()});
+$("rsDl").onclick=async()=>{try{const c=rsCalc(),q=v=>'"'+String(v).replace(/"/g,'""')+'"',rows=[["kode","barang","mobil","merek","harga_awal","diskon","stok_awal","masuk","keluar","stok_akhir"].join(",")].concat(c.L.map(i=>[q(i.kode),q(i.barang),q(i.mobil),q(i.merek),i.ha,i.dis,i.awal,i.masuk,i.keluar,akhir(i)].join(",")));
+  await DLC.save({filename:"cadangan-stok-"+new Date().toISOString().slice(0,10)+".csv",data:new TextEncoder().encode("\ufeff"+rows.join("\n"))})}catch(e){if(!e||e.code!=="declined")$("rsErr").textContent="Unduhan gagal. Coba lagi."}};
+
+/* ===== Riwayat ===== */
+function rLog(){
+  const all=S.log.slice().sort((a,b)=>b.t-a.t),L=all.filter(e=>LH=="semua"||e.jenis==LH);
+  $("logBar").innerHTML=[["semua","Semua"],["masuk","Masuk"],["keluar","Keluar"],["reset","Reset"]].map(x=>`<button data-l="f" data-v="${x[0]}" class="${LH==x[0]?"on":""}">${x[1]} (${all.filter(e=>x[0]=="semua"||e.jenis==x[0]).length})</button>`).join("")
+    +(L.length?(logConfirm==="all"?` <span class="del">Hapus ${L.length} riwayat?</span> <button class="del" data-l="allyes">Ya, hapus</button><button data-l="no">Batal</button>`:` <button class="del" data-l="all">Hapus Riwayat Ini</button>`):"");
+  $("tl").innerHTML=L.map(e=>`<tr><td>${esc(new Date(e.t).toLocaleString("id-ID"))}</td><td>${esc(e.kode)}</td><td>${esc(e.nama)}</td><td class="${e.jenis=="masuk"?"in":e.jenis=="reset"?"low":"out"}">${e.jenis=="masuk"?"Masuk":e.jenis=="reset"?"Reset":"Keluar"}</td><td class="n">${e.qty}</td><td class="act">${logConfirm===e.id?`<span class="del">Hapus?</span> <button class="del" data-l="yes" data-id="${e.id}">Ya</button><button data-l="no">Batal</button>`:`<button class="del" data-l="del" data-id="${e.id}">Hapus</button>`}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">Belum ada riwayat.</td></tr>';
+}
+function logClick(e){const b=e.target.closest("button");if(!b)return;const a=b.getAttribute("data-l"),id=b.getAttribute("data-id");
+  if(a=="f")LH=b.getAttribute("data-v");else if(a=="del")logConfirm=id;else if(a=="all")logConfirm="all";else if(a=="no")logConfirm=null;
+  else if(a=="yes"){logConfirm=null;if(DB)DB.doc("log/"+id).delete().catch(fail);else{S.log=S.log.filter(x=>x.id!==id);saveLocal()}toast("Riwayat dihapus.")}
+  else if(a=="allyes"){logConfirm=null;const d=S.log.filter(x=>LH=="semua"||x.jenis==LH);
+    if(DB)Promise.all(d.map(x=>DB.doc("log/"+x.id).delete())).catch(fail);else{S.log=S.log.filter(x=>!(LH=="semua"||x.jenis==LH));saveLocal()}toast("Riwayat dihapus.")}
+  render()}
+$("tl").addEventListener("click",logClick);$("logBar").addEventListener("click",logClick);
+
+/* ===== Label QR ===== */
+function rLbl(){
+  $("lbl").innerHTML=S.items.length?S.items.slice().sort(cmp).slice(0,150).map(i=>{const u=qrURL(i.kode,200);return `<div>${u?`<img src="${u}" data-id="${i.id}" style="cursor:pointer" alt="QR ${esc(i.kode)}">`:"QR gagal dibuat"}<b>${esc(i.kode)}</b><br>${esc((i.barang+" "+i.mobil).trim())}</div>`}).join(""):'<div class="empty" style="grid-column:1/-1;background:none;color:var(--mut)">Belum ada barang.</div>';
+}
+$("lbl").addEventListener("click",e=>{const id=e.target.getAttribute&&e.target.getAttribute("data-id");if(id)openQR(id)});
+
+/* ===== Scanner ===== */
+const SC={mode:"cari",on:false,stream:null,h:0,last:"",lt:0,cv:document.createElement("canvas")};
+let BD=null;try{if(window.BarcodeDetector)BD=new BarcodeDetector({formats:["qr_code"]})}catch(e){BD=null}
+const scMsg=(t,bad)=>{const el=$("scMsg");el.textContent=t;el.style.color=bad?"var(--del)":"var(--in)"};
+function scUI(){[].forEach.call($("scM").children,b=>b.className=b.getAttribute("data-m")==SC.mode?"on":"")}
+$("scM").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SC.mode=b.getAttribute("data-m");scUI()});
+function loadJsQR(){return new Promise(res=>{if(window.jsQR)return res(true);const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";e.onload=()=>res(!!window.jsQR);e.onerror=()=>res(false);document.head.appendChild(e)})}
+const readerName=()=>BD?"bawaan browser":window.jsQR?"jsQR":"";
+async function decodeCanvas(cv){
+  if(BD){try{const r=await BD.detect(cv);if(r&&r[0]&&r[0].rawValue)return r[0].rawValue}catch(e){}}
+  if(window.jsQR){try{const x=cv.getContext("2d").getImageData(0,0,cv.width,cv.height),r=jsQR(x.data,x.width,x.height);if(r&&r.data)return r.data}catch(e){}}
+  return "";
+}
+function onCode(raw){
+  const code=String(raw||"").trim();if(!code)return;const now=Date.now();
+  if(code===SC.last&&now-SC.lt<2000)return;SC.last=code;SC.lt=now;
+  const f=findScan(code),i=f.i;if(!i){scMsg(f.amb?"✗ Kode ambigu ("+f.amb+" barang mirip): "+code:"✗ Kode tidak terdaftar: "+code,1);return}
+  const m=SC.mode;
+  if(m=="ajukan"){closeScan();openConfirm(i.id);return}
+  if(m=="cari"){closeScan();tab("B");QB.forEach(x=>$(x).value="");SEL.B="";$("qK").value=i.kode;render();toast("Ditemukan: "+i.kode);return}
+  const msg=txAdd(m,i.id,1);if(msg){scMsg("✗ "+i.kode+" — "+msg,1);return}
+  rTx(m);scMsg("✓ "+i.kode+" · "+(i.barang+" "+i.mobil).trim()+" — jumlah di daftar: "+TX[m].cart[i.id]);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+}
+function tick(){
+  if(!SC.on)return;const v=$("scV");
+  if(v.readyState>=2&&v.videoWidth){const s=Math.min(1,640/v.videoWidth),cv=SC.cv;cv.width=Math.round(v.videoWidth*s);cv.height=Math.round(v.videoHeight*s);cv.getContext("2d",{willReadFrequently:true}).drawImage(v,0,0,cv.width,cv.height);
+    decodeCanvas(cv).then(t=>{if(t&&SC.on)onCode(t)}).then(()=>{SC.h=setTimeout(tick,150)},()=>{SC.h=setTimeout(tick,150)})}
+  else SC.h=setTimeout(tick,150);
+}
+async function openScan(m){
+  SC.mode=m;SC.last="";scUI();const aj=m=="ajukan";$("scM").style.display=aj?"none":"";$("scList").style.display=aj?"none":"";$("scTitle").textContent=aj?"Scan QR untuk pengajuan":"Scan QR";$("scErr").textContent="";$("scMsg").textContent="";$("scInfo").textContent="Memuat pembaca QR…";$("ovS").classList.add("show");
+  if(!BD&&!window.jsQR)await loadJsQR();
+  if(!BD&&!window.jsQR)$("scErr").textContent="Pembaca QR gagal dimuat (cek koneksi internet, lalu tutup dan buka lagi). Sementara itu, ketik kode di bawah.";
+  else $("scInfo").textContent="Pembaca QR: "+readerName();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("scErr").textContent+=" Kamera langsung tidak tersedia di sini. Pakai foto QR atau ketik kode di bawah.";return}
+  try{let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false})}catch(e1){if(e1&&(e1.name=="OverconstrainedError"||e1.name=="NotFoundError"))st=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e1}
+    if(!$("ovS").classList.contains("show")){st.getTracks().forEach(t=>t.stop());return}
+    SC.stream=st;const v=$("scV");v.srcObject=st;await v.play();SC.on=true;tick()}
+  catch(e){const n=(e&&e.name)||"error",why=n=="NotAllowedError"||n=="SecurityError"?"Izin kamera ditolak atau diblokir. Ketuk ikon gembok di bilah alamat lalu izinkan Kamera, atau buka halaman ini langsung di Chrome/Safari (bukan di dalam aplikasi lain).":n=="NotFoundError"?"Kamera tidak ditemukan di perangkat ini.":n=="NotReadableError"?"Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.":"Kamera tidak bisa dibuka ("+n+").";
+    $("scErr").textContent=($("scErr").textContent+" "+why+" Alternatif: pakai kolom “Ambil foto QR dengan kamera HP” di bawah, atau ketik kode.").trim()}
+}
+function stopCam(){SC.on=false;clearTimeout(SC.h);if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}$("scV").srcObject=null}
+function closeScan(){stopCam();$("ovS").classList.remove("show")}
+$("scClose").onclick=closeScan;
+$("scList").onclick=()=>{const m=SC.mode;closeScan();if(m=="keluar")tab("K");else if(m=="masuk")tab("S")};
+$("scanBtn").onclick=()=>openScan("cari");
+/* Scan QR di tampilan pengunjung: hasil scan dikonfirmasi dulu sebelum diajukan */
+let AJ="";
+function openConfirm(id){const i=find(id);if(!i)return;
+  if(akhir(i)<=0){toast("Stok habis. Barang ini tidak bisa diajukan.");return}
+  AJ=id;
+  $("ajInfo").innerHTML="<b>"+esc(i.kode)+"</b><br>"+esc((i.barang+" "+i.mobil).trim())+(i.merek?"<br><span class=\"hint\">"+esc(i.merek)+"</span>":"")+"<br><span class=\"hint\">Stok saat ini: "+akhir(i)+"</span>";
+  $("ajQty").value=UQ[id]||1;$("ajErr").textContent="";$("ajCek").checked=false;$("ajYes").disabled=true;$("ovAj").classList.add("show");setTimeout(()=>$("ajCek").focus(),0)}
+function closeConfirm(){$("ovAj").classList.remove("show");AJ=""}
+function confirmAjukan(){const i=find(AJ);if(!i){closeConfirm();return}
+  if(!$("ajCek").checked){$("ajErr").textContent="Centang dulu bahwa Anda sudah memeriksa data.";return}
+  const j=Math.floor(+$("ajQty").value||0);if(!(j>=1)){$("ajErr").textContent="Jumlah minimal 1. Pengajuan tidak dikirim.";return}
+  if(j>100000){$("ajErr").textContent="Jumlah maksimal 100.000.";return}
+  if(akhir(i)<=0){$("ajErr").textContent="Stok habis. Tidak bisa diajukan.";return}
+  if(j>akhir(i)){$("ajErr").textContent="Jumlah melebihi stok sisa ("+akhir(i)+").";return}
+  UQ[AJ]=j;const id=AJ;closeConfirm();ajukan(id)}
+$("ajYes").onclick=confirmAjukan;$("ajNo").onclick=closeConfirm;
+$("ajCek").onchange=()=>{$("ajYes").disabled=!$("ajCek").checked};
+$("scT").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();const v=$("scT").value;$("scT").value="";SC.last="";onCode(v)}});
+async function onPhoto(e){const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!BD&&!window.jsQR)await loadJsQR();
+  try{const b=await createImageBitmap(f);let t="";
+    for(const mx of [1600,800]){const s=Math.min(1,mx/Math.max(b.width,b.height)),cv=document.createElement("canvas");cv.width=Math.round(b.width*s);cv.height=Math.round(b.height*s);cv.getContext("2d").drawImage(b,0,0,cv.width,cv.height);t=await decodeCanvas(cv);if(t)break}
+    if(t){SC.last="";onCode(t)}else scMsg(BD||window.jsQR?"✗ QR tidak terbaca di foto itu. Dekatkan, pastikan QR utuh dan tidak buram.":"✗ Pembaca QR belum termuat.",1)}catch(x){scMsg("✗ Foto tidak bisa dibaca.",1)}}
+$("scF").onchange=onPhoto;$("scC").onchange=onPhoto;
+
+/* ===== Render & tab ===== */
+function render(){
+  let tot=0,nilai=0;S.items.forEach(i=>{tot+=akhir(i);nilai+=akhir(i)*harga(i)});
+  $("sJ").textContent=S.items.length;$("sS").textContent=fmt(tot);$("sN").textContent=rp(nilai);
+  if(!isAdmin){rPub();return}
+  if(CUR=="B")rB();else if(CUR=="P")rPg();else if(CUR=="K")rTx("keluar");else if(CUR=="S")rTx("masuk");else if(CUR=="R")rLog();else if(CUR=="L")rLbl();
+  rPgCount();
+}
+function rPgCount(){const pn=(S.pg||[]).filter(p=>p.status==="menunggu").length;$("pCnt").textContent=pn?"("+pn+")":""}
+function tab(k){CUR=k;if((k=="K"||k=="S")&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();["B","P","K","S","R","L"].forEach(x=>{$("p"+x).style.display=x==k?"":"none";$("t"+x).className=x==k?"on":""});render()}
+["B","P","K","S","R","L"].forEach(x=>$("t"+x).onclick=()=>tab(x));
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){["ovQR","ovT","ovLogin"].forEach(i=>$(i).classList.remove("show"));if($("ovS").classList.contains("show"))closeScan();closeConfirm()}});
+
+/* ===== Scanner barcode fisik (keyboard wedge): aktif otomatis di tab Kasir dan Tambah Stok ===== */
+let AC=null;function beep(ok,p){const b=$((p||"k")+"Beep");if(b&&!b.checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=ok?1200:300;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(ok?.07:.25))}catch(e){}}
+function flash(t,bad,p){const el=$((p||"k")+"Scan");if(!el)return;el.textContent=t;el.style.color=bad?"var(--del)":"var(--in)";beep(!bad,p)}
+/* Tampilan pengunjung: scan otomatis (scanner USB/wedge), lalu konfirmasi sebelum diajukan */
+function scanAjukan(raw){
+  const code=String(raw||"").trim();if(!code)return;const f=findScan(code),i=f.i;
+  if(!i){flash(f.amb?"✗ Kode ambigu ("+f.amb+" barang mirip): "+code:"✗ Kode tidak terdaftar: "+code,1,"u");return}
+  if(akhir(i)<=0){flash("✗ "+i.kode+" — stok habis, tidak bisa diajukan",1,"u");return}
+  flash("✓ "+i.kode+" · "+(i.barang+" "+i.mobil).trim()+" — silakan konfirmasi",0,"u");openConfirm(i.id);
+}
+function scanSale(raw,m){
+  m=m||"keluar";if(m=="ajukan"){scanAjukan(raw);return}const p=TX[m].p,code=String(raw||"").trim();if(!code)return;const f=findScan(code),i=f.i;
+  if(!i){flash(f.amb?"✗ Kode ambigu ("+f.amb+" barang mirip): "+code:"✗ Kode tidak terdaftar: "+code,1,p);return}
+  const msg=txAdd(m,i.id,1);if(msg){flash("✗ "+i.kode+" — "+msg,1,p);return}
+  const n=TX[m].cart[i.id];rTx(m);flash("✓ "+i.kode+" · "+(i.barang+" "+i.mobil).trim()+" — jumlah di daftar: "+n+(m=="masuk"?" · stok "+akhir(i)+" → "+(akhir(i)+n):""),0,p);
+}
+const WG={buf:"",t:0,max:0,start:"",tgt:null},GAP=100,AGAP=300;let WT=0;
+const isEd=el=>!!el&&(el.tagName=="INPUT"&&!/^(checkbox|radio|button|file|submit)$/i.test(el.type)||el.tagName=="TEXTAREA"||el.tagName=="SELECT");
+document.addEventListener("keydown",e=>{
+  const mode=!isAdmin?"ajukan":CUR==="K"?"keluar":CUR==="S"?"masuk":null;
+  const ed=isEd(e.target),ovO=document.querySelector(".ov.show");
+  /* Kotak konfirmasi pengajuan tetap menerima scan barang lain (menggantikan isinya), kecuali saat kolom jumlah sedang diketik */
+  const okOv=!ovO||(mode=="ajukan"&&ovO.id=="ovAj"&&!ed);
+  if(!mode||!okOv||e.ctrlKey||e.metaKey||e.altKey)return;
+  /* e.timeStamp = saat tombol ditekan (bukan saat kode diproses), jadi tidak terpengaruh halaman yang sedang sibuk */
+  const now=e.timeStamp,gap=now-WG.t,k=e.key,lim=mode=="ajukan"?AGAP:GAP;
+  if(k==="Enter"||k==="Tab"){
+    clearTimeout(WT);
+    const b=WG.buf,burst=b.length>=1&&gap<=lim,ok=burst&&(b.length>=2||gap<=40)&&(!ed||mode=="ajukan"||(b.length>=3&&WG.max<=60));WG.buf="";
+    if(ok){e.preventDefault();if(ed&&WG.tgt){WG.tgt.value=WG.start;WG.tgt.dispatchEvent(new Event("input",{bubbles:true}))}scanSale(b,mode)}
+    /* Enter dari scanner jangan sampai mengklik tombol yang sedang fokus (mis. Ajukan di baris lain) */
+    else if(burst&&mode=="ajukan"&&!ed&&k==="Enter")e.preventDefault();
+    return}
+  if(k.length!==1)return;
+  if(!WG.buf||gap>lim){WG.buf="";WG.start=ed?e.target.value:"";WG.tgt=ed?e.target:null;WG.max=0}else WG.max=Math.max(WG.max,gap);
+  WG.buf+=k;WG.t=now;if(!ed)e.preventDefault();
+  /* Scanner yang tidak mengirim Enter: kode diproses setelah jeda singkat */
+  if(mode=="ajukan"&&!ed){clearTimeout(WT);const snap=WG.buf;WT=setTimeout(()=>{if(WG.buf===snap&&snap.length>=4){WG.buf="";scanAjukan(snap)}},500)}
+},true);
+
+/* ===== Login admin & tampilan publik ===== */
+function openLogin(){$("lgP").value="";$("lgErr").textContent="";$("ovLogin").classList.add("show");setTimeout(()=>$("lgP").focus(),0)}
+let LGBUSY=false;
+async function doLogin(){
+  const p=$("lgP").value;if(!p||LGBUSY)return;
+  let ok=false;LGBUSY=true;
+  $("lgGo").disabled=true;
+  /* nama pengguna tetap 260307; cukup isi kata sandi (nomor yang sama) */
+  try{ok=(await sha256("u:260307"))===ADM_HU&&(await sha256("p:"+p))===ADM_HP}
+  catch(e){$("lgErr").textContent="Verifikasi login tidak didukung browser ini.";$("lgGo").disabled=false;LGBUSY=false;return}
+  $("lgGo").disabled=false;LGBUSY=false;
+  if(ok){$("ovLogin").classList.remove("show");enterAdmin();return}
+  $("lgErr").textContent="Nomor admin salah.";$("lgP").value="";$("lgP").focus();
+}
+function enterAdmin(){
+  isAdmin=true;$("pubApp").style.display="none";$("admApp").style.display="";
+  if(DB&&!PSUB.started){
+    PSUB.started=true;
+    DB.collection("pengajuan").onSnapshot(s=>{S.pg=s.docs.map(x=>x.data());render()},()=>{});
+    DB.collection("log").onSnapshot(s=>{S.log=s.docs.map(x=>x.data());render()},()=>{});
+  }
+  tab("B");
+}
+$("uTb").addEventListener("input",e=>{const id=e.target.getAttribute("data-uq");if(id)UQ[id]=e.target.value});
+$("uTb").addEventListener("click",e=>{const b=e.target.closest("button[data-ua]");if(b)openConfirm(b.getAttribute("data-ua"))});
+UQ_IDS.forEach(id=>$(id).oninput=rPub);
+$("uChips").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const k=b.getAttribute("data-n");SEL.U=SEL.U==k?"":k;rPub()});
+$("uX").onclick=()=>{UQ_IDS.forEach(x=>$(x).value="");SEL.U="";rPub()};
+$("lgOpen").onclick=openLogin;$("lgCancel").onclick=()=>$("ovLogin").classList.remove("show");
+$("lgGo").onclick=doLogin;
+$("lgP").addEventListener("input",()=>{const el=$("lgP");el.value=el.value.replace(/\D/g,"").slice(0,6);if(el.value.length===6)doLogin()});
+$("lgP").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();doLogin()}});
+$("lgOut").onclick=()=>location.reload();
+
+render();
+(async()=>{
+  let d=null;
+  if(FB_CONFIG.projectId){try{firebase.initializeApp(FB_CONFIG);d=firebase.firestore()}catch(e){d=null}}
+  else{try{d=await claude.use("db")}catch(e){}}
+  try{DLC=await claude.use("downloads")}catch(e){DLC=null}
+  if(!d){startLocal();return}
+  DB=d;$("st").textContent="Tersimpan otomatis di database.";
+  DB.collection("items").onSnapshot(s=>{if(pend>0){lastSnap=s;return}applySnap(s)},()=>startLocal());
+})();
+/* ===== Impor CSV (gabung berdasarkan kode; tidak menghapus barang) ===== */
+function csvParse(t){
+  const rows=[];let r=[],f="",inQ=false,qs=false,i=0;
+  t=String(t).replace(/^\ufeff/,"");
+  while(i<t.length){
+    const c=t[i];
+    if(inQ){
+      if(c==='"'){if(t[i+1]==='"'){f+='"';i+=2;continue}inQ=false;i++;continue}
+      f+=c;i++;continue;
+    }
+    if(c==='"'&&f===""&&!qs){inQ=true;qs=true;i++;continue}
+    if(c===','){r.push(f);f="";qs=false;i++;continue}
+    if(c==='\r'){i++;continue}
+    if(c==='\n'){r.push(f);rows.push(r);r=[];f="";qs=false;i++;continue}
+    f+=c;i++;
+  }
+  if(f!==""||qs||r.length){r.push(f);rows.push(r)}
+  return rows.filter(x=>!(x.length===1&&x[0]===""));
+}
+function imCheck(rows){
+  const H=["kode","barang","mobil","merek","harga_awal","diskon","stok_awal","masuk","keluar","stok_akhir"];
+  if(!rows.length)return {err:"File kosong."};
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  if(h.length!==H.length||h.some((x,k)=>x!==H[k]))return {err:"Format kolom tidak sesuai. Gunakan file cadangan stok (kolom: "+H.join(", ")+")."};
+  const ok=[],issues=[],seen={};
+  rows.slice(1).forEach((r,idx)=>{
+    const ln=idx+2,v=r.map(x=>String(x).trim()),kode=v[0]||"";
+    const rej=m=>issues.push({ln,kode,m,tolak:true});
+    if(r.length!==10)return rej("jumlah kolom "+r.length+" (harus 10)");
+    if(!kode)return rej("kode kosong");
+    if(!v[1])return rej("nama barang kosong");
+    const kk=kode.toLowerCase();
+    if(seen[kk])return rej("kode ganda di file");
+    if(v.slice(4).some(x=>!/^\d+$/.test(x)))return rej("angka tidak valid (harus bilangan bulat, tidak negatif)");
+    const [ha,dis,awal,masuk,keluar,akhir]=v.slice(4).map(Number);
+    if(dis>100)return rej("diskon lebih dari 100");
+    if(awal+masuk-keluar!==akhir)return rej("stok akhir tidak cocok: "+awal+" + "+masuk+" − "+keluar+" ≠ "+akhir);
+    seen[kk]=1;
+    const w=[];if(!v[2])w.push("mobil kosong");if(!v[3])w.push("merek kosong");if(!ha)w.push("harga awal Rp0");
+    if(w.length)issues.push({ln,kode,m:w.join("; "),tolak:false});
+    ok.push({kode,barang:v[1],mobil:v[2],merek:v[3],ha,dis,awal,masuk,keluar});
+  });
+  return {ok,issues};
+}
+let IM=null;
+function imReset(){IM=null;$("imF").value="";$("imSum").textContent="";$("imErr").textContent="";$("imTw").style.display="none";$("imTb").innerHTML="";$("imGo").disabled=true;$("imGo").textContent="Impor";}
+$("imOpen").onclick=()=>{imReset();$("ovI").classList.add("show")};
+$("imNo").onclick=()=>$("ovI").classList.remove("show");
+$("imF").onchange=async()=>{
+  const f=$("imF").files[0];imReset();if(!f)return;
+  try{
+    const res=imCheck(csvParse(await f.text()));
+    if(res.err){$("imErr").textContent=res.err;return}
+    IM=res;
+    const baru=res.ok.filter(r=>!byKode(r.kode)).length;
+    $("imSum").textContent=res.ok.length+" barang siap: "+(res.ok.length-baru)+" akan diperbarui, "+baru+" baru. "+res.issues.filter(x=>x.tolak).length+" baris ditolak (tidak diimpor). "+res.issues.filter(x=>!x.tolak).length+" baris dengan peringatan (tetap diimpor).";
+    $("imTb").innerHTML=res.issues.map(x=>'<tr><td class="n">'+x.ln+'</td><td>'+esc(x.kode)+'</td><td style="color:'+(x.tolak?'var(--del)':'var(--mut)')+'">'+(x.tolak?'Ditolak: ':'Peringatan: ')+esc(x.m)+'</td></tr>').join("");
+    $("imTw").style.display=res.issues.length?"":"none";
+    $("imGo").disabled=!res.ok.length;$("imGo").textContent="Impor "+res.ok.length+" barang";
+  }catch(e){$("imErr").textContent="File tidak bisa dibaca. Pastikan berupa CSV."}
+};
+$("imGo").onclick=imApply;
+async function imApply(){
+  if(!IM||!IM.ok.length)return;
+  const btn=$("imGo");btn.disabled=true;$("imNo").disabled=true;$("imErr").textContent="";
+  const byK={};S.items.forEach(i=>byK[String(i.kode).trim().toLowerCase()]=i);
+  const list=IM.ok.map(r=>{const ex=byK[r.kode.toLowerCase()];
+    return Object.assign({},ex||{id:uid(),c:Date.now()},{kode:r.kode,barang:r.barang,mobil:r.mobil,merek:r.merek,ha:r.ha,dis:r.dis,awal:r.awal,masuk:r.masuk,keluar:r.keluar})});
+  let bad=0,okIds={};
+  if(DB){
+    pend++;
+    const res=await bulkSet(list,(d,t)=>{$("imSum").textContent="Menyimpan "+d+" dari "+t+" barang…"});
+    bad=res.bad;okIds=res.okIds;
+  }else{list.forEach(x=>okIds[x.id]=1)}
+  list.forEach(it=>{if(!okIds[it.id])return;const k=S.items.findIndex(x=>x.id===it.id);if(k>=0)S.items[k]=it;else S.items.push(it)});
+  if(!DB)saveLocal();
+  if(DB){pend--;if(pend===0&&lastSnap){const s=lastSnap;lastSnap=null;applySnap(s)}}
+  IM=null;render();
+  $("imNo").disabled=false;
+  if(bad){
+    $("imErr").textContent=bad+" barang gagal disimpan ("+Object.keys(okIds).length+" berhasil). Pilih file yang sama lagi untuk mengulang; barang yang sudah masuk akan diperbarui, tidak digandakan.";
+    $("imSum").textContent="";
+  }else{
+    $("ovI").classList.remove("show");
+    toast("Impor selesai: "+list.length+" barang.");
+  }
+}
+</script>
+</body>
+</html>
